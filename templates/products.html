@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}所有商品 - 电商比价爬虫{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 搜索框 -->
+    <div class="search-box">
+        <h2>搜索图书</h2>
+        <form class="search-form" action="/search" method="post">
+            <input type="text" name="keyword" placeholder="输入书名或关键词..." required>
+            <button type="submit">🔍 搜索比价</button>
+        </form>
+    </div>
+
+    <!-- 商品列表 -->
+    <div class="results-section">
+        <h2>📦 商品列表 {% if keyword %}— "{{ keyword }}"{% endif %}</h2>
+
+        {% if products %}
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>来源</th>
+                    <th>书名</th>
+                    <th>作者</th>
+                    <th>出版社</th>
+                    <th>价格</th>
+                    <th>评分/评论</th>
+                    <th>采集时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>
+                        <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;
+                            {% if p.source == 'dangdang' %}background:#fed7aa;color:#c05621;
+                            {% else %}background:#c6f6d5;color:#276749;{% endif %}">
+                            {{ '当当' if p.source == 'dangdang' else '豆瓣' }}
+                        </span>
+                    </td>
+                    <td style="max-width:250px;">
+                        {% if p.detail_url %}
+                        <a href="{{ p.detail_url }}" target="_blank">{{ p.title }}</a>
+                        {% else %}
+                        {{ p.title }}
+                        {% endif %}
+                    </td>
+                    <td style="color:#718096;">{{ p.author or '--' }}</td>
+                    <td style="color:#718096;">{{ p.publisher or '--' }}</td>
+                    <td style="font-weight:600;color:#e53e3e;">
+                        {% if p.price %}¥{{ "%.2f"|format(p.price) }}{% else %}--{% endif %}
+                    </td>
+                    <td style="color:#718096;">
+                        {% if p.rating %}⭐{{ p.rating }}{% endif %}
+                        {% if p.rating_count %} · {{ p.rating_count }}条评价{% endif %}
+                    </td>
+                    <td style="color:#a0aec0;font-size:12px;">{{ p.crawl_time or '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align:center;padding:40px;color:#a0aec0;">
+            📭 暂无数据，请先搜索图书...
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

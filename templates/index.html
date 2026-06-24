@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 电商比价爬虫{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 统计卡片 -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="num">{{ stats.total }}</div>
+            <div class="label">总商品数</div>
+        </div>
+        <div class="stat-card">
+            <div class="num">{{ stats.dangdang }}</div>
+            <div class="label">当当网</div>
+        </div>
+        <div class="stat-card">
+            <div class="num">{{ stats.douban }}</div>
+            <div class="label">豆瓣</div>
+        </div>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-box">
+        <h2>搜索图书</h2>
+        <form class="search-form" action="/search" method="post">
+            <input type="text" name="keyword" placeholder="输入书名或关键词..." required autofocus>
+            <button type="submit">🔍 搜索比价</button>
+        </form>
+    </div>
+
+    <!-- 错误提示 -->
+    {% if error %}
+    <div class="error-msg">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <!-- 最近采集 -->
+    <div class="recent-section">
+        <h3>📥 最近采集（当当）</h3>
+        {% for p in recent_dangdang[:5] %}
+        <div class="recent-item">
+            <span class="dot dd"></span>
+            <span>{{ p.title }}</span>
+            <span style="margin-left:auto;color:#e53e3e;font-weight:600;">¥{{ "%.2f"|format(p.price) if p.price else "--" }}</span>
+        </div>
+        {% endfor %}
+        {% if not recent_dangdang %}
+        <div class="recent-item"><span style="color:#a0aec0;">暂无数据，请先搜索...</span></div>
+        {% endif %}
+    </div>
+
+    <div class="recent-section">
+        <h3>📥 最近采集（豆瓣）</h3>
+        {% for p in recent_douban[:5] %}
+        <div class="recent-item">
+            <span class="dot db"></span>
+            <span>{{ p.title }} {{ "(⭐" ~ p.rating ~ ")" if p.rating else "" }}</span>
+            {% if p.author %}<span style="margin-left:8px;color:#718096;">{{ p.author }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        {% if not recent_douban %}
+        <div class="recent-item"><span style="color:#a0aec0;">暂无数据，请先搜索...</span></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

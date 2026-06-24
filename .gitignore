@@ -1,0 +1,37 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.Python
+
+# --- 虚拟环境 ---
+venv/
+.venv/
+env/
+
+# --- 运行时数据 ---
+price_compare.db
+*.db
+*.sqlite
+*.sqlite3
+
+# --- 日志 ---
+server.log
+*.log
+
+# --- 编辑器 / IDE ---
+.codegraph/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- 环境配置（可选） ---
+.env
+.env.local

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}搜索 {{ keyword }} - 电商比价爬虫{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 搜索框 -->
+    <div class="search-box">
+        <h2>搜索图书</h2>
+        <form class="search-form" action="/search" method="post">
+            <input type="text" name="keyword" placeholder="输入书名或关键词..." value="{{ keyword }}">
+            <button type="submit">🔍 搜索比价</button>
+        </form>
+    </div>
+
+    <!-- 错误提示 -->
+    {% if error %}
+    <div class="error-msg">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <!-- 摘要信息 -->
+    <div class="results-section">
+        <h2>📊 搜索结果 — "{{ keyword }}"</h2>
+        <p style="color:#718096;font-size:14px;margin-bottom:16px;">
+            本次采集：当当网 <strong>{{ dd_count }}</strong> 条，豆瓣 <strong>{{ db_count }}</strong> 条
+        </p>
+    </div>
+
+    <!-- 比价结果 -->
+    {% if matches %}
+    <div class="results-section">
+        <h2>🔄 跨平台比价（{{ matches|length }} 组）</h2>
+        {% for m in matches %}
+        <div class="match-card">
+            <h3>{{ m.title }}</h3>
+            <div class="meta">匹配度: {{ m.similarity }} | 当当 vs 豆瓣</div>
+            <div class="match-grid">
+                <!-- 当当 -->
+                <div class="match-item dd">
+                    <span class="source-tag">当当网</span>
+                    {% if m.dangdang.price %}
+                    <div class="price">¥{{ "%.2f"|format(m.dangdang.price) }}</div>
+                    {% else %}
+                    <div class="price" style="color:#a0aec0;">价格未知</div>
+                    {% endif %}
+                    <div class="info">
+                        {% if m.dangdang.original_price %}
+                        原价: ¥{{ "%.2f"|format(m.dangdang.original_price) }}
+                        {% endif %}
+                    </div>
+                    {% if m.dangdang.image_url %}
+                    <div style="margin-top:8px;">
+                        <img src="{{ m.dangdang.image_url }}" alt=""
+                             style="width:60px;height:80px;object-fit:cover;border-radius:4px;"
+                             onerror="this.style.display='none'">
+                    </div>
+                    {% endif %}
+                    {% if m.dangdang.detail_url %}
+                    <div style="margin-top:8px;">
+                        <a href="{{ m.dangdang.detail_url }}" target="_blank">查看详情 →</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <!-- 豆瓣 -->
+                <div class="match-item db">
+                    <span class="source-tag">豆瓣</span>
+                    {% if m.douban.rating %}
+                    <div class="price" style="color:#48bb78;">⭐ {{ m.douban.rating }}</div>
+                    {% else %}
+                    <div class="price" style="color:#a0aec0;">暂无评分</div>
+                    {% endif %}
+                    <div class="info">
+                        {% if m.douban.author %}{{ m.douban.author }}{% endif %}
+                        {% if m.douban.publisher %} · {{ m.douban.publisher }}{% endif %}
+                    </div>
+                    {% if m.douban.rating_count %}
+                    <div class="info">{{ m.douban.rating_count }} 人评价</div>
+                    {% endif %}
+                    {% if m.douban.image_url %}
+                    <div style="margin-top:8px;">
+                        <img src="{{ m.douban.image_url }}" alt=""
+                             style="width:60px;height:80px;object-fit:cover;border-radius:4px;"
+                             onerror="this.style.display='none'">
+                    </div>
+                    {% endif %}
+                    {% if m.douban.detail_url %}
+                    <div style="margin-top:8px;">
+                        <a href="{{ m.douban.detail_url }}" target="_blank">查看详情 →</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not matches and (dd_count > 0 or db_count > 0) %}
+    <div class="results-section">
+        <p style="color:#a0aec0;text-align:center;padding:20px;">
+            😕 未找到跨平台匹配的商品，但它们已被收录到数据库中。
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- 数据库已有比价 -->
+    {% if existing %}
+    <div class="results-section">
+        <h2>📋 历史比价数据（{{ existing|length }} 组）</h2>
+        {% for g in existing %}
+        <div class="match-card" style="border-left-color:#48bb78;">
+            <h3>{{ g.title }}</h3>
+            <div class="match-grid">
+                {% for item in g.items %}
+                <div class="match-item {{ 'dd' if item.source == 'dangdang' else 'db' }}">
+                    <span class="source-tag">{{ '当当网' if item.source == 'dangdang' else '豆瓣' }}</span>
+                    {% if item.price %}
+                    <div class="price">¥{{ "%.2f"|format(item.price) }}</div>
+                    {% else %}
+                    <div class="price" style="color:#a0aec0;">无价格</div>
+                    {% endif %}
+                    <div class="info">
+                        {% if item.author %}{{ item.author }} · {% endif %}
+                        {% if item.publisher %}{{ item.publisher }}{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
